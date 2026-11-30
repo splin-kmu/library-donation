@@ -298,44 +298,50 @@ a {
     vertical-align: middle;
   }
 
-  /* 書名 */
+  /* 序號 */
   th:nth-child(1) {
-    width: 22%;
+    width: 5%;
+    text-align: center;
+  }
+
+  /* 書名 */
+  th:nth-child(2) {
+    width: 20%;
   }
 
   /* 作者 */
-  th:nth-child(2) {
+  th:nth-child(3) {
     width: 13%;
   }
 
   /* 條碼號 */
-  th:nth-child(3) {
+  th:nth-child(4) {
     width: 12%;
   }
 
   /* 語言別 */
-  th:nth-child(4) {
-    width: 9%;
+  th:nth-child(5) {
+    width: 8%;
   }
 
   /* 索書號 */
-  th:nth-child(5) {
+  th:nth-child(6) {
     width: 15%;
   }
 
   /* 分類 */
-  th:nth-child(6) {
+  th:nth-child(7) {
     width: 11%;
   }
 
   /* 圖書位置 */
-  th:nth-child(7) {
-    width: 9%;
+  th:nth-child(8) {
+    width: 8%;
   }
 
   /* 索取情況 */
-  th:nth-child(8) {
-    width: 9%;
+  th:nth-child(9) {
+    width: 8%;
   }
 
   /* 表頭保持清楚 */
