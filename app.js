@@ -26,6 +26,7 @@ const TEXT = {
     noResults: "沒有符合條件的書目。",
     notConfigured: "請檢查 config.js 的 PUBLIC_BOOKS_URL 設定。",
     notConfiguredRow: "尚未完成設定",
+    number: "序號",
     title: "書名",
     author: "作者",
     barcode: "條碼號",
@@ -40,6 +41,7 @@ const TEXT = {
     footer: "圖書館｜註銷圖書轉贈活動",
     errorPrefix: "載入失敗："
   },
+
   en: {
     pageTitle: "Library Book Redistribution Catalogue",
     pageDescription: "Browse books available to claim. Claim statuses update automatically.",
@@ -59,6 +61,7 @@ const TEXT = {
     noResults: "No books match your filters.",
     notConfigured: "Please check PUBLIC_BOOKS_URL in config.js.",
     notConfiguredRow: "Configuration incomplete",
+    number: "No.",
     title: "Title",
     author: "Author",
     barcode: "Barcode",
@@ -82,7 +85,6 @@ function t(key) {
 function normalise(value) {
   return String(value ?? "").trim().toLocaleLowerCase();
 }
-
 
 function languageCode(value) {
   const v = normalise(value);
@@ -111,8 +113,6 @@ function languageCode(value) {
   return "other";
 }
 
-
-
 function displayLanguage(value) {
   const code = languageCode(value);
 
@@ -128,7 +128,6 @@ function displayLanguage(value) {
 
   return value || "—";
 }
-
 
 function displayStatus(status) {
   if (status === "available") return t("available");
@@ -155,9 +154,7 @@ function setLanguage(language) {
   $("search").placeholder = t("search");
   $("search").setAttribute("aria-label", t("search"));
   $("statusFilter").setAttribute("aria-label", t("status"));
-  
   $("languageFilter").setAttribute("aria-label", t("language"));
-  
   $("classificationFilter").setAttribute("aria-label", t("classification"));
   $("refreshBtn").textContent = t("refresh");
   $("footnote").textContent = t("footnote");
@@ -172,7 +169,6 @@ function setLanguage(language) {
     <option value="claimed">${esc(t("claimed"))}</option>
   `;
 
-
   $("languageFilter").innerHTML = `
     <option value="all">${esc(t("allLanguages"))}</option>
     <option value="chi">${esc(t("chinese"))}</option>
@@ -180,10 +176,11 @@ function setLanguage(language) {
     <option value="jpn">${currentLanguage === "zh" ? "日文" : "Japanese"}</option>
   `;
 
-
   document.querySelectorAll("[data-i18n]").forEach(element => {
     const key = element.dataset.i18n;
-    if (TEXT[language][key]) element.textContent = TEXT[language][key];
+    if (TEXT[language][key]) {
+      element.textContent = TEXT[language][key];
+    }
   });
 
   updateClassificationOptions();
@@ -217,7 +214,7 @@ async function loadBooks() {
 
   if (!API || API.includes("你的專案代碼") || API.includes("PASTE_YOUR")) {
     message.textContent = t("notConfigured");
-    books.innerHTML = `<tr><td colspan="8">${esc(t("notConfiguredRow"))}</td></tr>`;
+    books.innerHTML = `<tr><td colspan="9">${esc(t("notConfiguredRow"))}</td></tr>`;
     return;
   }
 
@@ -246,13 +243,13 @@ async function loadBooks() {
       new Date().toLocaleTimeString(
         currentLanguage === "zh" ? "zh-TW" : "en-US"
       );
+
   } catch (error) {
     message.textContent = t("errorPrefix") + error.message;
     message.className = "message error";
-    books.innerHTML = `<tr><td colspan="8">${esc(t("loadFailed"))}</td></tr>`;
+    books.innerHTML = `<tr><td colspan="9">${esc(t("loadFailed"))}</td></tr>`;
   }
 }
-
 
 function render() {
   const query = normalise($("search").value);
@@ -272,10 +269,12 @@ function render() {
     ].map(normalise).join(" ");
 
     const matchesQuery = searchable.includes(query);
+
     const matchesStatus =
       statusFilter === "all" || book.status === statusFilter;
 
     const code = languageCode(book.language);
+
     const matchesLanguage =
       langFilter === "all" || code === langFilter;
 
@@ -303,14 +302,15 @@ function render() {
     claimed
   });
 
-  // 電腦版：保留原本八欄表格
+  // 電腦版：序號依照篩選後的書目重新編號
   $("books").innerHTML = filtered.length
-    ? filtered.map(book => {
+    ? filtered.map((book, index) => {
         const statusClass =
           book.status === "claimed" ? "claimed" : "available";
 
         return `
           <tr>
+            <td>${index + 1}</td>
             <td>${esc(book.title || t("missingTitle"))}</td>
             <td>${esc(book.author || "—")}</td>
             <td>${esc(book.barcode || "—")}</td>
@@ -326,7 +326,7 @@ function render() {
           </tr>
         `;
       }).join("")
-    : `<tr><td colspan="8">${esc(t("noResults"))}</td></tr>`;
+    : `<tr><td colspan="9">${esc(t("noResults"))}</td></tr>`;
 
   // 手機版：卡片顯示相同的篩選結果
   const cards = $("bookCards");
@@ -373,7 +373,6 @@ function render() {
       }).join("")
     : `<div class="book-card-empty">${esc(t("noResults"))}</div>`;
 }
-
 
 $("search").addEventListener("input", render);
 $("statusFilter").addEventListener("change", render);
