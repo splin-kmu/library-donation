@@ -469,3 +469,32 @@ a {
     display: none;
   }
 }
+
+/* 讀者身分選擇按鈕 */
+.reader-type-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.reader-type-btn {
+  flex: 1;
+  min-width: 90px;
+  background: #fff;
+  color: var(--brand);
+  border: 1px solid #cbd5ce;
+  border-radius: 9px;
+  padding: 12px 16px;
+  font-weight: 650;
+}
+
+.reader-type-btn:hover {
+  background: #eef3ef;
+}
+
+.reader-type-btn.selected {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
