@@ -7,7 +7,15 @@
 <main class="wrap admin-layout">
   <section class="panel"><h2>新增索取紀錄</h2>
     <form id="requestForm">
-      <label for="readerId">讀者證號</label><input id="readerId" name="readerId" required maxlength="80" autocomplete="off" placeholder="輸入讀者證號">
+      <label>讀者身分</label>
+        <div class="reader-type-buttons" id="readerTypeButtons">
+          <button type="button" class="reader-type-btn" data-value="tea">教師</button>
+          <button type="button" class="reader-type-btn" data-value="emp">職員</button>
+          <button type="button" class="reader-type-btn" data-value="stu">學生</button>
+          <button type="button" class="reader-type-btn" data-value="other">校外人士</button>
+        </div>    
+      <input type="hidden" id="readerId" name="readerId" value="">
+      
       <label for="barcode">書籍條碼（每行一本）</label>
         <textarea id="barcode" rows="6"
           placeholder="TEST000001&#10;TEST000002"
