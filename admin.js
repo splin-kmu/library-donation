@@ -7,6 +7,29 @@ const form = document.getElementById("requestForm");
 const msg = document.getElementById("adminMessage");
 const btn = document.getElementById("submitBtn");
 
+const readerIdInput = document.getElementById("readerId");
+const readerTypeButtons = document.querySelectorAll(".reader-type-btn");
+
+let selectedReaderType = "";
+
+// 讀者身分選擇
+readerTypeButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    selectedReaderType = button.dataset.value;
+
+    // 將選擇結果寫入 hidden input
+    readerIdInput.value = selectedReaderType;
+
+    // 更新按鈕外觀
+    readerTypeButtons.forEach(item => {
+      const selected = item === button;
+
+      item.classList.toggle("selected", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+  });
+});
+
 function showMessage(type, text) {
   msg.className = `message ${type}`;
   msg.textContent = text;
@@ -25,7 +48,7 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  const readerId = document.getElementById("readerId").value.trim();
+  const readerId = readerIdInput.value.trim();
   const rawBarcodes = document.getElementById("barcode").value;
 
   // 支援每行一個條碼，也支援以逗號或分號分隔。
@@ -33,18 +56,25 @@ form.addEventListener("submit", async (e) => {
     ...new Set(
       rawBarcodes
         .split(/[\n\r,;，；]+/)
-        .map((value) => value.trim())
+        .map(value => value.trim())
         .filter(Boolean)
     )
   ];
 
   if (!readerId || barcodes.length === 0) {
-    showMessage("error", "請輸入讀者證號及至少一筆書籍條碼。");
+    showMessage("error", "請先選擇讀者身分，並輸入至少一筆書籍條碼。");
     return;
   }
 
-  if (readerId.length > 100 || barcodes.some((code) => code.length > 100)) {
-    showMessage("error", "讀者證號或書籍條碼長度超過限制。");
+  const allowedTypes = ["tea", "emp", "stu", "other"];
+
+  if (!allowedTypes.includes(readerId)) {
+    showMessage("error", "請選擇有效的讀者身分。");
+    return;
+  }
+
+  if (barcodes.some(code => code.length > 100)) {
+    showMessage("error", "書籍條碼長度超過限制。");
     return;
   }
 
@@ -72,6 +102,7 @@ form.addEventListener("submit", async (e) => {
         });
 
         let data;
+
         try {
           data = await response.json();
         } catch {
@@ -96,6 +127,7 @@ form.addEventListener("submit", async (e) => {
             `❌ ${barcode}：${data?.message || "登記未成功"}`
           );
         }
+
       } catch {
         results.push(
           `⚠️ ${barcode}：連線失敗，請查詢後台資料後再決定是否重試`
@@ -124,10 +156,19 @@ form.addEventListener("submit", async (e) => {
     resultBox.append(summary, list);
     msg.replaceChildren(resultBox);
 
+    // 全部成功才清空條碼及身分選擇
     if (successCount === barcodes.length) {
-      document.getElementById("readerId").value = "";
+      readerIdInput.value = "";
+      selectedReaderType = "";
+
+      readerTypeButtons.forEach(button => {
+        button.classList.remove("selected");
+        button.setAttribute("aria-pressed", "false");
+      });
+
       document.getElementById("barcode").value = "";
     }
+
   } finally {
     btn.disabled = false;
     btn.textContent = "確認登記";
