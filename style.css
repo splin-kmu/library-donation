@@ -498,3 +498,8 @@ a {
   color: #fff;
   border-color: var(--brand);
 }
+.reader-type-btn[aria-pressed="true"] {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
